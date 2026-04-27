@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OS ALGO LAB - Premium Collection</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav>
+        <h1>OS ALGO LAB</h1>
+        <ul>
+            <li><a href="#fcfs">1. FCFS Scheduling</a></li>
+            <li><a href="#sjf">2. SJF (Non-Preemptive)</a></li>
+            <li><a href="#srtf">3. SRTF (Preemptive)</a></li>
+            <li><a href="#rr">4. Round Robin (RR)</a></li>
+            <li><a href="#priority">5. Priority Scheduling</a></li>
+            <li><a href="#pc">6. Producer-Consumer</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <!-- FCFS SECTION -->
+        <section id="fcfs">
+            <h2>First Come First Serve (FCFS)</h2>
+            
+            <div class="code-container">
+                <div class="code-header">
+                    <span>FCFS.CPP</span>
+                    <button class="copy-btn" onclick="copyCode('fcfs-code')">Copy Code</button>
+                </div>
+                <pre><code id="fcfs-code">#include &lt;iostream&gt;
+#include &lt;stdio.h&gt;
+
+using namespace std;
+
+int main() {
+    int n, bt[20], wt[20], tat[20], i, j;
+    float avwt = 0, avtat = 0;
+
+    cout << "Enter total number of processes: ";
+    cin >> n;
+
+    cout << "\nEnter Process Burst Time\n";
+    for(i = 0; i < n; i++) {
+        cout << "P[" << i+1 << "]: ";
+        cin >> bt[i];
+    }
+
+    wt[0] = 0; // First process ka wait time 0 hota hai
+
+    for(i = 1; i < n; i++) {
+        wt[i] = 0;
+        for(j = 0; j < i; j++)
+            wt[i] += bt[j];
+    }
+
+    cout << "\nProcess\tBurst Time\tWaiting Time\tTurnaround Time";
+    for(i = 0; i < n; i++) {
+        tat[i] = bt[i] + wt[i];
+        avwt += wt[i];
+        avtat += tat[i];
+        cout << "\nP[" << i+1 << "]\t" << bt[i] << "\t\t" << wt[i] << "\t\t" << tat[i];
+    }
+
+    avwt /= n;
+    avtat /= n;
+    cout << "\n\nAverage Waiting Time: " << avwt;
+    cout << "\nAverage Turnaround Time: " << avtat;
+
+    return 0;
+}</code></pre>
+            </div>
+
+            <div class="explanation">
+                <h3>Explanation (Hinglish + English)</h3>
+                <p><strong>What:</strong> FCFS works just like a ticket counter queue. Jo pehle aayega, usko CPU pehle milega (Non-preemptive).</p>
+                <ul>
+                    <li><strong>Step 1:</strong> Saare processes ka Burst Time (BT) input lo.</li>
+                    <li><strong>Step 2:</strong> Pehle process (P1) ka Waiting Time (WT) humesha 0 hoga.</li>
+                    <li><strong>Step 3:</strong> Next process ka WT pichle saare processes ke BT ka sum hota hai.</li>
+                    <li><strong>Step 4:</strong> Turnaround Time (TAT) = WT + BT calculate karo.</li>
+                </ul>
+            </div>
+
+            <div class="dry-run-box">
+                <h4>Dry Run Trace</h4>
+                <div class="gantt-chart">
+Gantt Chart:
+| P1 (5) | P2 (3) | P3 (8) |
+0        5        8        16
+
+Table:
+PID  BT  WT  TAT
+P1   5   0   5
+P2   3   5   8
+P3   8   8   16
+                </div>
+            </div>
+        </section>
+
+        <!-- SJF SECTION -->
+        <section id="sjf">
+            <h2>Shortest Job First (SJF)</h2>
+            
+            <div class="code-container">
+                <div class="code-header">
+                    <span>SJF.CPP (Non-Preemptive)</span>
+                    <button class="copy-btn" onclick="copyCode('sjf-code')">Copy Code</button>
+                </div>
+                <pre><code id="sjf-code">#include &lt;iostream&gt;
+#include &lt;stdio.h&gt;
+
+using namespace std;
+
+int main() {
+    int bt[20], p[20], wt[20], tat[20], i, j, n, total = 0, pos, temp;
+    float avg_wt, avg_tat;
+
+    cout << "Enter number of process: ";
+    cin >> n;
+
+    cout << "\nEnter Burst Time:\n";
+    for(i = 0; i < n; i++) {
+        cout << "P[" << i+1 << "]: ";
+        cin >> bt[i];
+        p[i] = i+1;
+    }
+
+    // Sorting Burst Time (Selection Sort)
+    for(i = 0; i < n; i++) {
+        pos = i;
+        for(j = i+1; j < n; j++) {
+            if(bt[j] < bt[pos])
+                pos = j;
+        }
+
+        temp = bt[i];
+        bt[i] = bt[pos];
+        bt[pos] = temp;
+
+        temp = p[i];
+        p[i] = p[pos];
+        p[pos] = temp;
+    }
+
+    wt[0] = 0;
+    for(i = 1; i < n; i++) {
+        wt[i] = 0;
+        for(j = 0; j < i; j++)
+            wt[i] += bt[j];
+        total += wt[i];
+    }
+
+    avg_wt = (float)total / n;
+    total = 0;
+
+    cout << "\nProcess\tBurst Time\tWaiting Time\tTurnaround Time";
+    for(i = 0; i < n; i++) {
+        tat[i] = bt[i] + wt[i];
+        total += tat[i];
+        cout << "\nP[" << p[i] << "]\t" << bt[i] << "\t\t" << wt[i] << "\t\t" << tat[i];
+    }
+
+    avg_tat = (float)total / n;
+    cout << "\n\nAverage Waiting Time = " << avg_wt;
+    cout << "\nAverage Turnaround Time = " << avg_tat;
+
+    return 0;
+}</code></pre>
+            </div>
+
+            <div class="explanation">
+                <h3>Explanation (Hinglish + English)</h3>
+                <p><strong>What:</strong> Isme jis process ka Burst Time sabse chota hota hai, CPU usko pehle execute karta hai.</p>
+                <ul>
+                    <li><strong>Condition:</strong> Saare processes ek saath (at time 0) pahunch gaye hain.</li>
+                    <li><strong>Sorting:</strong> Hmm BT ke base pe array ko sort karte hain (Ascending order).</li>
+                    <li><strong>Logic:</strong> Chote kaam pehle khatam honge to overall average wait time kam ho jayega.</li>
+                </ul>
+            </div>
+
+            <div class="dry-run-box">
+                <h4>Dry Run Data</h4>
+                <div class="gantt-chart">
+Sorted BT: P2(2), P1(4), P3(7)
+
+Gantt Chart:
+| P2 (2) | P1 (4) | P3 (7) |
+0        2        6        13
+
+Avg WT = (0+2+6)/3 = 2.66
+                </div>
+            </div>
+        </section>
+
+        <!-- SRTF SECTION -->
+        <section id="srtf">
+            <h2>Shortest Remaining Time First (SRTF)</h2>
+            
+            <div class="code-container">
+                <div class="code-header">
+                    <span>SRTF.CPP (Preemptive SJF)</span>
+                    <button class="copy-btn" onclick="copyCode('srtf-code')">Copy Code</button>
+                </div>
+                <pre><code id="srtf-code">#include &lt;iostream&gt;
+#include &lt;stdio.h&gt;
+
+using namespace std;
+
+int main() {
+    int a[10], b[10], x[10], i, j, smallest, count = 0, time, n;
+    double avg = 0, tt = 0, end;
+
+    cout << "Enter the number of Processes: ";
+    cin >> n;
+
+    for(i = 0; i < n; i++) {
+        cout << "Enter Arrival Time and Burst Time for P[" << i+1 << "]: ";
+        cin >> a[i] >> b[i];
+        x[i] = b[i]; // Copy for remaining time
+    }
+
+    x[9] = 9999; // Sentinel value
+
+    for(time = 0; count != n; time++) {
+        smallest = 9;
+        for(i = 0; i < n; i++) {
+            if(a[i] <= time && x[i] < x[smallest] && x[i] > 0)
+                smallest = i;
+        }
+        x[smallest]--;
+        if(x[smallest] == 0) {
+            count++;
+            end = time + 1;
+            avg = avg + end - a[smallest] - b[smallest];
+            tt = tt + end - a[smallest];
+        }
+    }
+
+    cout << "\n\nAverage Waiting Time = " << avg / n;
+    cout << "\nAverage Turnaround Time = " << tt / n;
+
+    return 0;
+}</code></pre>
+            </div>
+
+            <div class="explanation">
+                <h3>Explanation (Hinglish + English)</h3>
+                <p><strong>What:</strong> Ye SJF ka "Preemptive" version hai. Har second CPU check karta hai ki kya koi naya process kam remaining time wala aaya hai?</p>
+                <ul>
+                    <li><strong>Preemption:</strong> Agar naya process ka time kam hai, to running process ko hata diya jata hai.</li>
+                    <li><strong>Smallest Find:</strong> Har clock cycle (time++) par smallest remaining time wala find karo jo arrive ho chuka ho.</li>
+                </ul>
+            </div>
+
+            <div class="dry-run-box">
+                <h4>Dry Run Data</h4>
+                <div class="gantt-chart">
+P1(AT 0, BT 8), P2(AT 1, BT 4)
+Time 0: P1 runs
+Time 1: P2 arrives (BT 4 < P1's remaining 7). P2 preempts P1.
+Time 5: P2 finishes. P1 resumes.
+                </div>
+            </div>
+        </section>
+
+        <!-- RR SECTION -->
+        <section id="rr">
+            <h2>Round Robin (RR)</h2>
+            
+            <div class="code-container">
+                <div class="code-header">
+                    <span>RR.CPP</span>
+                    <button class="copy-btn" onclick="copyCode('rr-code')">Copy Code</button>
+                </div>
+                <pre><code id="rr-code">#include &lt;iostream&gt;
+#include &lt;stdio.h&gt;
+
+using namespace std;
+
+int main() {
+    int i, n, time, remain, flag = 0, tq;
+    int rt[10], at[10], bt[10];
+    float wait_time = 0, turnaround_time = 0;
+
+    cout << "Enter Total Process: ";
+    cin >> n;
+    remain = n;
+
+    for(i = 0; i < n; i++) {
+        cout << "Enter Arrival and Burst Time for P[" << i+1 << "]: ";
+        cin >> at[i] >> bt[i];
+        rt[i] = bt[i];
+    }
+
+    cout << "Enter Time Quantum: ";
+    cin >> tq;
+
+    cout << "\nProcess\t|TAT\t|WT\n\n";
+    for(time = 0, i = 0; remain != 0;) {
+        if(rt[i] <= tq && rt[i] > 0) {
+            time += rt[i];
+            rt[i] = 0;
+            flag = 1;
+        }
+        else if(rt[i] > 0) {
+            rt[i] -= tq;
+            time += tq;
+        }
+
+        if(rt[i] == 0 && flag == 1) {
+            remain--;
+            cout << "P[" << i+1 << "]\t|" << time - at[i] << "\t|" << time - at[i] - bt[i] << "\n";
+            wait_time += time - at[i] - bt[i];
+            turnaround_time += time - at[i];
+            flag = 0;
+        }
+
+        if(i == n - 1) i = 0;
+        else if(at[i+1] <= time) i++;
+        else i = 0;
+    }
+
+    cout << "\nAverage Waiting Time = " << wait_time / n;
+    cout << "\nAvg Turnaround Time = " << turnaround_time / n;
+
+    return 0;
+}</code></pre>
+            </div>
+
+            <div class="explanation">
+                <h3>Explanation (Hinglish + English)</h3>
+                <p><strong>What:</strong> Time-sharing system ke liye best. Har process ko 1 fixed "Time Quantum" (TQ) milta hai.</p>
+                <ul>
+                    <li><strong>Round-Robin:</strong> Agar TQ khatam ho jaye aur process bacha ho, to wo line ke end mein lag jata hai.</li>
+                    <li><strong>Equal Priority:</strong> Sabko barabar mauka milta hai. No starvation.</li>
+                </ul>
+            </div>
+
+            <div class="dry-run-box">
+                <h4>Dry Run (TQ=2)</h4>
+                <div class="gantt-chart">
+Proc: P1(5), P2(3)
+TQ=2:
+| P1(2) | P2(2) | P1(2) | P2(1) | P1(1) |
+0       2       4       6       7       8
+                </div>
+            </div>
+        </section>
+
+        <!-- PRIORITY SECTION -->
+        <section id="priority">
+            <h2>Priority Scheduling</h2>
+            
+            <div class="code-container">
+                <div class="code-header">
+                    <span>PRIORITY.CPP</span>
+                    <button class="copy-btn" onclick="copyCode('prio-code')">Copy Code</button>
+                </div>
+                <pre><code id="prio-code">#include &lt;iostream&gt;
+#include &lt;stdio.h&gt;
+
+using namespace std;
+
+int main() {
+    int bt[20], p[20], pri[20], wt[20], tat[20], i, j, n, pos, temp;
+    float avg_wt, avg_tat;
+
+    cout << "Enter number of process: ";
+    cin >> n;
+
+    cout << "\nEnter Burst Time and Priority:\n";
+    for(i = 0; i < n; i++) {
+        cout << "P[" << i+1 << "]: BT=";
+        cin >> bt[i];
+        cout << "Priority=";
+        cin >> pri[i];
+        p[i] = i+1;
+    }
+
+    // Sort based on Priority (Descending/Ascending as per logic)
+    // Higher Number = Higher Priority usually
+    for(i = 0; i < n; i++) {
+        pos = i;
+        for(j = i+1; j < n; j++) {
+            if(pri[j] < pri[pos])
+                pos = j;
+        }
+
+        temp = pri[i]; pri[i] = pri[pos]; pri[pos] = temp;
+        temp = bt[i]; bt[i] = bt[pos]; bt[pos] = temp;
+        temp = p[i]; p[i] = p[pos]; p[pos] = temp;
+    }
+
+    wt[0] = 0;
+    for(i = 1; i < n; i++) {
+        wt[i] = 0;
+        for(j = 0; j < i; j++)
+            wt[i] += bt[j];
+    }
+
+    cout << "\nProcess\tBT\tPri\tWT\tTAT";
+    for(i = 0; i < n; i++) {
+        tat[i] = bt[i] + wt[i];
+        cout << "\nP[" << p[i] << "]\t" << bt[i] << "\t" << pri[i] << "\t" << wt[i] << "\t" << tat[i];
+    }
+
+    return 0;
+}</code></pre>
+            </div>
+
+            <div class="explanation">
+                <h3>Explanation (Hinglish + English)</h3>
+                <p><strong>What:</strong> Isme har process ke saath ek Priority number juda hota hai. VIP processes (High Priority) pehle execute honge.</p>
+                <ul>
+                    <li><strong>Starvation:</strong> Low priority wale processes wait karte reh sakte hain (Infinite blocking).</li>
+                    <li><strong>Sorting:</strong> Hum simply Priority array ke basis pe sort karte hain.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- PRODUCER CONSUMER SECTION -->
+        <section id="pc">
+            <h2>Producer-Consumer Problem</h2>
+            
+            <div class="code-container">
+                <div class="code-header">
+                    <span>PROD_CONS.CPP</span>
+                    <button class="copy-btn" onclick="copyCode('pc-code')">Copy Code</button>
+                </div>
+                <pre><code id="pc-code">#include &lt;iostream&gt;
+#include &lt;stdio.h&gt;
+
+using namespace std;
+
+int main() {
+    int buffer[5], bufsize = 5, in = 0, out = 0, produce, consume, choice = 0;
+    int empty = 5, full = 0, mutex = 1;
+
+    while(choice != 3) {
+        cout << "\n1. Produce \n2. Consume \n3. Exit";
+        cout << "\nEnter choice: ";
+        cin >> choice;
+
+        switch(choice) {
+            case 1:
+                if(mutex == 1 && empty != 0) {
+                    mutex--; // Lock
+                    full++;
+                    empty--;
+                    cout << "Enter Item: ";
+                    cin >> produce;
+                    buffer[in] = produce;
+                    in = (in + 1) % bufsize;
+                    mutex++; // Unlock
+                } else {
+                    cout << "Buffer Full!";
+                }
+                break;
+
+            case 2:
+                if(mutex == 1 && full != 0) {
+                    mutex--;
+                    full--;
+                    empty++;
+                    consume = buffer[out];
+                    cout << "Consumed Item: " << consume;
+                    out = (out + 1) % bufsize;
+                    mutex++;
+                } else {
+                    cout << "Buffer Empty!";
+                }
+                break;
+        }
+    }
+    return 0;
+}</code></pre>
+            </div>
+
+            <div class="explanation">
+                <h3>Explanation (Hinglish + English)</h3>
+                <p><strong>Concept:</strong> 2 log hain - Producer (Jo data banata hai) aur Consumer (Jo data khata hai). Bich mein ek Buffer (array) hai.</p>
+                <ul>
+                    <li><strong>Mutex (1):</strong> Critical section ko protect karta hai takki dono ek saath buffer access na karein.</li>
+                    <li><strong>Empty:</strong> Buffer ki khali jagah count karta hai.</li>
+                    <li><strong>Full:</strong> Bhari hui jagah count karta hai.</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

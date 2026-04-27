@@ -1,0 +1,180 @@
+/* Premium OS Lab CSS */
+:root {
+    --bg-color: #0d1117;
+    --card-bg: #161b22;
+    --accent: #58a6ff;
+    --accent-hover: #1f6feb;
+    --text-primary: #c9d1d9;
+    --text-secondary: #8b949e;
+    --code-bg: #000000;
+    --success: #238636;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    line-height: 1.6;
+    scroll-behavior: smooth;
+}
+
+/* Sidebar */
+nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: 280px;
+    background: #010409;
+    border-right: 1px solid #30363d;
+    padding: 2rem 1.5rem;
+    overflow-y: auto;
+}
+
+nav h1 {
+    font-size: 1.25rem;
+    color: white;
+    margin-bottom: 2rem;
+    letter-spacing: 1px;
+}
+
+nav ul {
+    list-style: none;
+}
+
+nav ul li {
+    margin-bottom: 0.5rem;
+}
+
+nav ul li a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    padding: 0.8rem 1rem;
+    display: block;
+    border-radius: 6px;
+    transition: 0.2s;
+    font-size: 0.95rem;
+}
+
+nav ul li a:hover {
+    background: #21262d;
+    color: white;
+}
+
+/* Main */
+main {
+    margin-left: 280px;
+    padding: 3rem 5rem;
+    max-width: 1300px;
+}
+
+section {
+    margin-bottom: 8rem;
+    animation: fadeIn 0.8s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+h2 {
+    font-size: 2rem;
+    margin-bottom: 2rem;
+    color: #fff;
+    border-bottom: 1px solid #30363d;
+    padding-bottom: 0.5rem;
+}
+
+/* Code */
+.code-container {
+    margin-bottom: 2.5rem;
+}
+
+.code-header {
+    background: #21262d;
+    padding: 0.75rem 1.25rem;
+    border-radius: 6px 6px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid #30363d;
+}
+
+.copy-btn {
+    background: #238636;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.copy-btn:hover { background: #2ea043; }
+
+pre {
+    background: var(--code-bg);
+    padding: 1.5rem;
+    border-radius: 0 0 6px 6px;
+    overflow-x: auto;
+    border: 1px solid #30363d;
+    border-top: none;
+}
+
+code {
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 0.95rem;
+    color: #d1d5db;
+}
+
+/* Content */
+.explanation {
+    margin-bottom: 2rem;
+}
+
+.explanation h3 {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+    color: var(--accent);
+}
+
+.explanation ul {
+    margin-left: 1.5rem;
+    color: var(--text-secondary);
+}
+
+.dry-run-box {
+    background: #161b22;
+    padding: 1.5rem;
+    border-radius: 8px;
+    border: 1px solid #30363d;
+}
+
+.dry-run-box h4 {
+    margin-bottom: 1rem;
+    font-size: 1rem;
+    color: #f0f6fc;
+}
+
+.gantt-chart {
+    font-family: monospace;
+    color: #79c0ff;
+    overflow-x: auto;
+    white-space: pre;
+    background: #0d1117;
+    padding: 1rem;
+    border-radius: 4px;
+}
+
+@media (max-width: 1000px) {
+    nav { width: 100%; height: auto; position: static; border-right: none; }
+    main { margin-left: 0; padding: 2rem; }
+}
